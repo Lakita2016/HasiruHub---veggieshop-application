@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Shop — VeggieShop{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/shop.css') }}">{% endblock %}
+
+{% block content %}
+<section class="container">
+  <div class="shop-header">
+    <div>
+      <h1 class="section-title">Shop fresh</h1>
+      <p class="muted">{{ products|length }} products available</p>
+    </div>
+    <form class="big-search" method="get" action="{{ url_for('shop.dashboard') }}">
+      <i class="fa fa-search"></i>
+      <input type="search" name="q" value="{{ q }}" placeholder="Search 'tomato', 'apple', 'spinach'…" autocomplete="off">
+      <input type="hidden" name="kind" value="{{ kind }}">
+      <input type="hidden" name="category" value="{{ cat_slug }}">
+      <button class="btn-primary" type="submit">Search</button>
+    </form>
+  </div>
+
+  <div class="shop-toolbar glass">
+    <div class="kind-tabs">
+      <a class="tab {% if not kind %}active{% endif %}" href="{{ url_for('shop.dashboard') }}">All</a>
+      <a class="tab {% if kind == 'vegetable' %}active{% endif %}" href="{{ url_for('shop.dashboard') }}?kind=vegetable"><i class="fa fa-carrot"></i> Vegetables</a>
+      <a class="tab {% if kind == 'fruit' %}active{% endif %}" href="{{ url_for('shop.dashboard') }}?kind=fruit"><i class="fa fa-apple-whole"></i> Fruits</a>
+    </div>
+    <div class="sort-wrap">
+      <label>Sort:</label>
+      <select id="sortSelect">
+        <option value="popular" {% if sort == 'popular' %}selected{% endif %}>Most popular</option>
+        <option value="rating" {% if sort == 'rating' %}selected{% endif %}>Top rated</option>
+        <option value="price_low" {% if sort == 'price_low' %}selected{% endif %}>Price: low to high</option>
+        <option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>Price: high to low</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="shop-layout">
+    <aside class="sidebar glass">
+      <h4>Categories</h4>
+      <a class="cat-link {% if not cat_slug %}active{% endif %}" href="{{ url_for('shop.dashboard') }}{% if kind %}?kind={{ kind }}{% endif %}">All categories</a>
+      {% for c in categories %}
+        {% if not kind or c.kind == kind %}
+        <a class="cat-link {% if cat_slug == c.slug %}active{% endif %}"
+           href="{{ url_for('shop.dashboard') }}?category={{ c.slug }}{% if kind %}&kind={{ kind }}{% endif %}">
+          {% if c.kind == 'vegetable' %}🥬{% else %}🍎{% endif %} {{ c.name }}
+        </a>
+        {% endif %}
+      {% endfor %}
+    </aside>
+
+    <div class="products-section">
+      {% if products %}
+        <div class="product-grid">
+          {% for p in products %}
+            {% include "shop/_product_card.html" %}
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state glass">
+          <i class="fa fa-leaf"></i>
+          <h3>No products found</h3>
+          <p>Try a different search or category.</p>
+          <a class="btn-primary" href="{{ url_for('shop.dashboard') }}">Clear filters</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<script src="{{ url_for('static', filename='js/shop.js') }}"></script>
+{% endblock %}

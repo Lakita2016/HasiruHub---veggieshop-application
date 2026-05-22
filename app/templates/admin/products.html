@@ -1,0 +1,45 @@
+{% extends "admin/_layout.html" %}
+{% block title %}Products — Admin{% endblock %}
+{% block heading %}Products{% endblock %}
+
+{% block admin_content %}
+<div class="toolbar">
+  <form class="search-input" method="get">
+    <i class="fa fa-search"></i>
+    <input type="search" name="q" value="{{ q }}" placeholder="Search products...">
+  </form>
+  <a class="btn-primary" href="{{ url_for('admin.product_new') }}"><i class="fa fa-plus"></i> Add product</a>
+</div>
+
+<div class="panel glass">
+  <table class="data-table">
+    <thead>
+      <tr><th></th><th>Name</th><th>Category</th><th>Price/kg</th><th>Stock</th><th>Active</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for p in items %}
+      <tr>
+        <td><img src="{{ p.image_url }}" class="tt-img"></td>
+        <td><strong>{{ p.name }}</strong></td>
+        <td>{{ p.category.name }}</td>
+        <td>₹{{ '%.0f'|format(p.price_per_kg) }}</td>
+        <td>
+          {% if p.stock_status == 'out' %}<span class="status-pill status-cancelled">Out</span>
+          {% elif p.stock_status == 'low' %}<span class="status-pill status-pending">{{ '%.1f'|format(p.stock_kg) }} kg</span>
+          {% else %}{{ '%.1f'|format(p.stock_kg) }} kg{% endif %}
+        </td>
+        <td>{% if p.is_active %}<span class="dot-on"></span>{% else %}<span class="dot-off"></span>{% endif %}</td>
+        <td class="row-actions">
+          <a class="btn-ghost small" href="{{ url_for('admin.product_edit', pid=p.id) }}"><i class="fa fa-pen"></i></a>
+          <form method="POST" action="{{ url_for('admin.product_delete', pid=p.id) }}" style="display:inline">
+            <button class="btn-danger small" onclick="return confirm('Hide this product from the store?')"><i class="fa fa-eye-slash"></i></button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="muted center">No products found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+.env
+__pycache__/
+*.pyc
+venv/
+.venv/
+*.sqlite
+*.db
+app/static/uploads/*
+!app/static/uploads/.gitkeep
+.idea/
+.vscode/
+*.log

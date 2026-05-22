@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Checkout — VeggieShop{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/cart.css') }}">{% endblock %}
+
+{% block content %}
+<section class="container">
+  <h1 class="section-title">Checkout</h1>
+  <form method="POST" class="checkout-layout">
+    <div class="checkout-main">
+      {% if addresses %}
+      <div class="glass card">
+        <h3>Choose delivery address</h3>
+        <div class="address-list">
+          {% for a in addresses %}
+          <label class="address-option">
+            <input type="radio" name="address_id" value="{{ a.id }}" {% if a.is_default %}checked{% endif %}>
+            <div class="address-body">
+              <strong>{{ a.full_name }}</strong>
+              <span class="muted">{{ a.phone }}</span>
+              <p>{{ a.one_line() }}</p>
+            </div>
+          </label>
+          {% endfor %}
+        </div>
+        <details class="mt-2">
+          <summary>+ Add a new address</summary>
+          {% include "cart/_address_fields.html" %}
+        </details>
+      </div>
+      {% else %}
+      <div class="glass card">
+        <h3>Delivery address</h3>
+        {% include "cart/_address_fields.html" %}
+      </div>
+      {% endif %}
+
+      <div class="glass card mt-3">
+        <h3>Payment method</h3>
+        <div class="pay-grid">
+          <label class="pay-card">
+            <input type="radio" name="payment_method" value="cod" checked>
+            <div class="pay-body">
+              <i class="fa fa-money-bill-wave"></i>
+              <strong>Cash on Delivery</strong>
+              <span class="muted small">Pay in cash when your order arrives</span>
+            </div>
+          </label>
+          <label class="pay-card">
+            <input type="radio" name="payment_method" value="online">
+            <div class="pay-body">
+              <i class="fa fa-credit-card"></i>
+              <strong>Pay Online</strong>
+              <span class="muted small">UPI, card, net-banking (simulated)</span>
+            </div>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <aside class="checkout-summary glass">
+      <h3>Your order</h3>
+      <ul class="mini-items">
+        {% for it in items %}
+        <li>
+          <img src="{{ it.product.image_url }}" alt="">
+          <div>
+            <strong>{{ it.product.name }}</strong>
+            <span class="muted small">{{ it.quantity_kg }} kg × ₹{{ '%.0f'|format(it.product.price_per_kg) }}</span>
+          </div>
+          <span>₹{{ '%.2f'|format(it.line_total) }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      <hr class="sep">
+      <div class="sum-row"><span>Subtotal</span><span>₹{{ '%.2f'|format(subtotal) }}</span></div>
+      <div class="sum-row"><span>Delivery</span><span>{% if delivery == 0 %}FREE{% else %}₹{{ '%.2f'|format(delivery) }}{% endif %}</span></div>
+      <div class="sum-row total"><span>Grand total</span><span>₹{{ '%.2f'|format(grand) }}</span></div>
+      <button class="btn-primary btn-block" type="submit"><i class="fa fa-lock"></i> Place order</button>
+    </aside>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "admin/_layout.html" %}
+{% block title %}Categories — Admin{% endblock %}
+{% block heading %}Categories{% endblock %}
+
+{% block admin_content %}
+<div class="dash-grid">
+  <form class="form glass panel" method="POST">
+    <h3>Add category</h3>
+    <div class="field">
+      <label>Name</label>
+      <input type="text" name="name" required>
+    </div>
+    <div class="field">
+      <label>Kind</label>
+      <select name="kind">
+        <option value="vegetable">Vegetable</option>
+        <option value="fruit">Fruit</option>
+      </select>
+    </div>
+    <button class="btn-primary btn-block" type="submit">Add</button>
+  </form>
+
+  <div class="panel glass">
+    <h3>Existing categories</h3>
+    <table class="data-table">
+      <thead><tr><th>Name</th><th>Kind</th><th>Products</th><th></th></tr></thead>
+      <tbody>
+        {% for c in items %}
+        <tr>
+          <td>{{ c.name }}</td>
+          <td>{{ c.kind }}</td>
+          <td>{{ c.products|length }}</td>
+          <td>
+            <form method="POST" action="{{ url_for('admin.category_delete', cid=c.id) }}" style="display:inline">
+              <button class="btn-danger small" onclick="return confirm('Delete category?')"><i class="fa fa-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

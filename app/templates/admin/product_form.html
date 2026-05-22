@@ -1,0 +1,54 @@
+{% extends "admin/_layout.html" %}
+{% block title %}{{ 'Edit' if item else 'New' }} product{% endblock %}
+{% block heading %}{{ 'Edit product' if item else 'New product' }}{% endblock %}
+
+{% block admin_content %}
+<form class="form glass panel" method="POST" enctype="multipart/form-data">
+  <div class="form-grid">
+    <div class="field span-2">
+      <label>Name</label>
+      <input type="text" name="name" value="{{ item.name if item else '' }}" required>
+    </div>
+    <div class="field">
+      <label>Category</label>
+      <select name="category_id" required>
+        {% for c in categories %}
+        <option value="{{ c.id }}" {% if item and item.category_id == c.id %}selected{% endif %}>{{ c.name }} ({{ c.kind }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label>Price per kg (₹)</label>
+      <input type="number" name="price_per_kg" step="0.01" value="{{ item.price_per_kg if item else '' }}" required>
+    </div>
+    <div class="field">
+      <label>Stock (kg)</label>
+      <input type="number" name="stock_kg" step="0.1" value="{{ item.stock_kg if item else '' }}" required>
+    </div>
+    <div class="field">
+      <label>Rating</label>
+      <input type="number" name="rating" step="0.1" min="0" max="5" value="{{ item.rating if item else 4.0 }}">
+    </div>
+    <div class="field span-2">
+      <label>Description</label>
+      <textarea name="description" rows="3">{{ item.description if item else '' }}</textarea>
+    </div>
+    <div class="field span-2">
+      <label>Image URL (or upload below)</label>
+      <input type="url" name="image_url" value="{{ item.image_url if item else '' }}" placeholder="https://...">
+    </div>
+    <div class="field span-2">
+      <label>Upload image</label>
+      <input type="file" name="image_file" accept="image/*">
+      {% if item and item.image_url %}<img src="{{ item.image_url }}" class="preview-img mt-1">{% endif %}
+    </div>
+    <div class="field span-2">
+      <label class="check"><input type="checkbox" name="is_active" {% if not item or item.is_active %}checked{% endif %}> Active (visible in store)</label>
+    </div>
+  </div>
+  <div class="form-actions">
+    <a href="{{ url_for('admin.products') }}" class="btn-ghost">Cancel</a>
+    <button class="btn-primary" type="submit">{{ 'Save changes' if item else 'Create product' }}</button>
+  </div>
+</form>
+{% endblock %}

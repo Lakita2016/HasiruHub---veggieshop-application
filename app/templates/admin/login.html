@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Admin Login — VeggieShop{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">{% endblock %}
+
+{% block content %}
+<section class="auth-page">
+  <div class="auth-card glass admin-login">
+    <div class="auth-side dark">
+      <h2>Admin portal 🔐</h2>
+      <p>Manage products, orders, and customers.</p>
+      <ul class="auth-features">
+        <li><i class="fa fa-chart-line"></i> Sales analytics</li>
+        <li><i class="fa fa-box"></i> Order management</li>
+        <li><i class="fa fa-users"></i> Customer insights</li>
+      </ul>
+    </div>
+    <form class="auth-form" method="POST">
+      <h3>Admin login</h3>
+      <div class="field">
+        <label>Admin email</label>
+        <input type="email" name="email" required>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <div class="pw-wrap">
+          <input type="password" name="password" id="adminpw" required>
+          <button type="button" class="pw-toggle" data-target="adminpw"><i class="fa fa-eye"></i></button>
+        </div>
+      </div>
+      <button class="btn-primary btn-block" type="submit">Login</button>
+      <p class="auth-foot small"><a href="{{ url_for('auth.login') }}">← Customer login</a></p>
+    </form>
+  </div>
+</section>
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+{% endblock %}

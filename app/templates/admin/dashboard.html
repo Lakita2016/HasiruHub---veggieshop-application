@@ -1,0 +1,113 @@
+{% extends "admin/_layout.html" %}
+{% block title %}Dashboard — Admin{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+
+{% block admin_content %}
+<div class="stat-grid">
+  <div class="stat-card glass grad-1">
+    <i class="fa fa-users"></i>
+    <div><span class="num">{{ total_users }}</span><span class="lbl">Total customers</span></div>
+  </div>
+  <div class="stat-card glass grad-2">
+    <i class="fa fa-box"></i>
+    <div><span class="num">{{ total_orders }}</span><span class="lbl">Total orders</span></div>
+  </div>
+  <div class="stat-card glass grad-3">
+    <i class="fa fa-carrot"></i>
+    <div><span class="num">{{ total_products }}</span><span class="lbl">Active products</span></div>
+  </div>
+  <div class="stat-card glass grad-4">
+    <i class="fa fa-indian-rupee-sign"></i>
+    <div><span class="num">₹{{ '{:,.0f}'.format(revenue) }}</span><span class="lbl">Total revenue</span></div>
+  </div>
+  <div class="stat-card glass grad-5">
+    <i class="fa fa-cart-shopping"></i>
+    <div><span class="num">{{ todays_orders }}</span><span class="lbl">Today's orders</span></div>
+  </div>
+  <div class="stat-card glass grad-6">
+    <i class="fa fa-rocket"></i>
+    <div><span class="num">₹{{ '{:,.0f}'.format(todays_revenue) }}</span><span class="lbl">Today's revenue</span></div>
+  </div>
+</div>
+
+<div class="dash-grid">
+  <div class="panel glass">
+    <div class="panel-head">
+      <h3>Sales · last 7 days</h3>
+      <span class="muted small">Revenue ₹</span>
+    </div>
+    <canvas id="salesChart" height="120"></canvas>
+  </div>
+
+  <div class="panel glass">
+    <div class="panel-head"><h3>Top selling products</h3></div>
+    <canvas id="topChart" height="200"></canvas>
+  </div>
+</div>
+
+<div class="dash-grid">
+  <div class="panel glass">
+    <div class="panel-head">
+      <h3><i class="fa fa-triangle-exclamation"></i> Low-stock alerts</h3>
+      <a href="{{ url_for('admin.products') }}" class="muted small">Manage →</a>
+    </div>
+    {% if low_stock %}
+    <table class="data-table">
+      <thead><tr><th>Item</th><th>Category</th><th>Stock (kg)</th><th></th></tr></thead>
+      <tbody>
+        {% for p in low_stock %}
+        <tr>
+          <td><img src="{{ p.image_url }}" class="tt-img"> {{ p.name }}</td>
+          <td>{{ p.category.name }}</td>
+          <td><span class="stock-warn">{{ '%.1f'|format(p.stock_kg) }}</span></td>
+          <td><a class="btn-ghost small" href="{{ url_for('admin.product_edit', pid=p.id) }}">Restock</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="muted">All products well stocked. 🌿</p>{% endif %}
+  </div>
+
+  <div class="panel glass">
+    <div class="panel-head">
+      <h3>Recent orders</h3>
+      <a href="{{ url_for('admin.orders') }}" class="muted small">View all →</a>
+    </div>
+    {% if recent_orders %}
+    <table class="data-table">
+      <thead><tr><th>#</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for o in recent_orders %}
+        <tr onclick="location='{{ url_for('admin.order_detail', oid=o.id) }}'" style="cursor:pointer">
+          <td>#{{ o.id }}</td>
+          <td>{{ o.user.name }}</td>
+          <td>₹{{ '%.0f'|format(o.grand_total) }}</td>
+          <td><span class="status-pill status-{{ o.order_status }}">{{ o.order_status }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="muted">No orders yet.</p>{% endif %}
+  </div>
+</div>
+
+<div class="panel glass mt-3">
+  <div class="panel-head"><h3>Best sellers</h3></div>
+  <div class="top-list">
+    {% for t in top %}
+    <div class="top-item">
+      <img src="{{ t.image_url }}" alt="{{ t.name }}">
+      <div>
+        <strong>{{ t.name }}</strong>
+        <span class="muted small">{{ '%.1f'|format(t.sold) }} kg sold</span>
+      </div>
+    </div>
+    {% else %}<p class="muted">No sales recorded yet.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}

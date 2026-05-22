@@ -1,0 +1,85 @@
+/* Auth pages */
+.auth-page {
+  min-height: calc(100vh - 100px);
+  display: grid;
+  place-items: center;
+  padding: 30px 16px;
+}
+
+.auth-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 920px;
+  width: 100%;
+  overflow: hidden;
+  padding: 0;
+}
+
+.auth-side {
+  padding: 50px 40px;
+  background: linear-gradient(135deg, rgba(22,163,74,.92) 0%, rgba(249,115,22,.92) 100%);
+  color: white;
+  position: relative;
+}
+.auth-side.dark {
+  background: linear-gradient(135deg, #0f172a 0%, #064e3b 100%);
+}
+.auth-side h2 { font-size: 2rem; margin: 0 0 8px; }
+.auth-side p { opacity: .9; margin: 0 0 20px; }
+.auth-features { list-style: none; padding: 0; margin: 0; }
+.auth-features li {
+  display: flex; gap: 10px; align-items: center;
+  padding: 10px 0;
+  font-size: .92rem;
+}
+.auth-features i {
+  background: rgba(255,255,255,.18);
+  width: 32px; height: 32px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+}
+
+.auth-form { padding: 45px 40px; }
+.auth-form h3 { margin: 0 0 24px; font-size: 1.5rem; }
+
+.pw-wrap { position: relative; }
+.pw-wrap input { width: 100%; padding-right: 42px; }
+.pw-toggle {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  background: transparent; border: none; cursor: pointer;
+  color: var(--text-muted); padding: 6px;
+}
+
+.pw-strength {
+  margin-top: 6px; height: 4px;
+  background: var(--border); border-radius: 50px; overflow: hidden;
+}
+.pw-strength .bar { height: 100%; width: 0; background: #ef4444; transition: width .3s, background .3s; }
+
+.auth-foot { margin-top: 18px; text-align: center; }
+.auth-foot a { color: var(--c-primary); font-weight: 600; }
+
+/* Profile */
+.profile-grid {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 24px;
+}
+.profile-summary { padding: 30px; text-align: center; }
+.avatar {
+  width: 90px; height: 90px;
+  background: linear-gradient(135deg, var(--c-primary), var(--c-secondary));
+  color: white;
+  font-size: 2.5rem; font-weight: 700;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  margin: 0 auto 16px;
+}
+.avatar.sm { width: 34px; height: 34px; font-size: 1rem; }
+
+@media (max-width: 760px) {
+  .auth-card { grid-template-columns: 1fr; }
+  .auth-side { padding: 30px 26px; }
+  .auth-form { padding: 30px 26px; }
+  .profile-grid { grid-template-columns: 1fr; }
+}

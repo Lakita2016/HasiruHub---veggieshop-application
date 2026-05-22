@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}VeggieShop — Fresh produce, delivered fast{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/shop.css') }}">{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-content">
+    <span class="pill"><i class="fa fa-bolt"></i> 30-minute delivery</span>
+    <h1>Fresh <span class="grad">vegetables</span> & <span class="grad-2">fruits</span><br>delivered to your door.</h1>
+    <p class="lead">Hand-picked from local farms every morning. Pay online or cash on delivery.</p>
+    <div class="hero-cta">
+      {% if current_user.is_authenticated and not current_user.is_admin %}
+        <a class="btn-primary" href="{{ url_for('shop.dashboard') }}">Start shopping <i class="fa fa-arrow-right"></i></a>
+      {% else %}
+        <a class="btn-primary" href="{{ url_for('auth.register') }}">Get started <i class="fa fa-arrow-right"></i></a>
+        <a class="btn-ghost" href="{{ url_for('auth.login') }}">Login</a>
+      {% endif %}
+    </div>
+    <div class="hero-stats">
+      <div><strong>10k+</strong><span>Happy customers</span></div>
+      <div><strong>500+</strong><span>Products</span></div>
+      <div><strong>4.8★</strong><span>Average rating</span></div>
+    </div>
+  </div>
+  <div class="hero-art">
+    <div class="floating-veg v1">🥕</div>
+    <div class="floating-veg v2">🍅</div>
+    <div class="floating-veg v3">🥦</div>
+    <div class="floating-veg v4">🍎</div>
+    <div class="floating-veg v5">🍇</div>
+    <div class="floating-veg v6">🥒</div>
+    <div class="hero-bubble"></div>
+  </div>
+</section>
+
+<section class="container">
+  <h2 class="section-title">Shop by category</h2>
+  <div class="cat-grid">
+    {% for c in categories %}
+    <a class="cat-card glass" href="{{ url_for('shop.dashboard') }}?category={{ c.slug }}">
+      <div class="cat-emoji">
+        {% if c.kind == 'vegetable' %}🥗{% else %}🍓{% endif %}
+      </div>
+      <h4>{{ c.name }}</h4>
+      <span class="muted small">{{ c.kind }}s</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="container">
+  <h2 class="section-title">Top picks today</h2>
+  <div class="product-grid">
+    {% for p in featured %}
+      {% include "shop/_product_card.html" %}
+    {% endfor %}
+  </div>
+  <div class="center mt-4">
+    {% if current_user.is_authenticated and not current_user.is_admin %}
+    <a class="btn-primary" href="{{ url_for('shop.dashboard') }}">View all products</a>
+    {% else %}
+    <a class="btn-primary" href="{{ url_for('auth.register') }}">Sign up to shop</a>
+    {% endif %}
+  </div>
+</section>
+
+<section class="container features">
+  <div class="feat glass"><i class="fa fa-truck-fast"></i><h4>Fast delivery</h4><p>Get it in 30 min.</p></div>
+  <div class="feat glass"><i class="fa fa-leaf"></i><h4>Farm fresh</h4><p>Direct from growers.</p></div>
+  <div class="feat glass"><i class="fa fa-shield"></i><h4>Secure pay</h4><p>Online & COD.</p></div>
+  <div class="feat glass"><i class="fa fa-rotate"></i><h4>Easy returns</h4><p>Not happy? Refund.</p></div>
+</section>
+{% endblock %}

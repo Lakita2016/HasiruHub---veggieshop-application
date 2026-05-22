@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">{% endblock %}
+
+{% block content %}
+<section class="container">
+  <h1 class="section-title">My profile</h1>
+  <div class="profile-grid">
+    <div class="profile-summary glass">
+      <div class="avatar">{{ current_user.name[0]|upper }}</div>
+      <h3>{{ current_user.name }}</h3>
+      <p class="muted">{{ current_user.email }}</p>
+      <p class="muted"><i class="fa fa-phone"></i> {{ current_user.phone or '—' }}</p>
+      <p class="muted small">Member since {{ current_user.created_at.strftime('%b %Y') }}</p>
+    </div>
+
+    <form class="auth-form glass" method="POST">
+      <h3>Edit details</h3>
+      <div class="field">
+        <label>Full name</label>
+        <input type="text" name="name" value="{{ current_user.name }}" required>
+      </div>
+      <div class="field">
+        <label>Phone</label>
+        <input type="tel" name="phone" value="{{ current_user.phone or '' }}" pattern="\d{10}" maxlength="10">
+      </div>
+      <hr class="sep">
+      <h4>Change password</h4>
+      <div class="field">
+        <label>Current password</label>
+        <input type="password" name="current_password">
+      </div>
+      <div class="field">
+        <label>New password</label>
+        <input type="password" name="new_password" minlength="8">
+      </div>
+      <button class="btn-primary btn-block" type="submit">Save changes</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

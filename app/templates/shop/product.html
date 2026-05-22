@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} — VeggieShop{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/shop.css') }}">{% endblock %}
+
+{% block content %}
+<section class="container">
+  <nav class="breadcrumbs">
+    <a href="{{ url_for('shop.dashboard') }}">Shop</a> /
+    <a href="{{ url_for('shop.dashboard') }}?category={{ product.category.slug }}">{{ product.category.name }}</a> /
+    <span>{{ product.name }}</span>
+  </nav>
+
+  <div class="product-detail glass">
+    <div class="pd-img">
+      <img src="{{ product.image_url or 'https://placehold.co/600x500?text=No+Image' }}" alt="{{ product.name }}">
+    </div>
+    <div class="pd-body">
+      <h1>{{ product.name }}</h1>
+      <p class="muted">{{ product.category.name }} · <span class="rating"><i class="fa fa-star"></i> {{ '%.1f'|format(product.rating) }}</span></p>
+
+      <div class="pd-price">
+        <span class="price">₹{{ '%.0f'|format(product.price_per_kg) }}<span class="unit">/kg</span></span>
+        {% if product.stock_status == 'out' %}<span class="badge badge-out">Out of stock</span>
+        {% elif product.stock_status == 'low' %}<span class="badge badge-low">Only {{ '%.0f'|format(product.stock_kg) }} kg left</span>
+        {% else %}<span class="badge badge-ok">In stock</span>{% endif %}
+      </div>
+
+      <p class="pd-desc">{{ product.description }}</p>
+
+      <div class="qty-cart big">
+        <div class="qty-stepper" data-product-id="{{ product.id }}">
+          <button type="button" class="q-dec">−</button>
+          <input type="number" class="qty-input" value="1" min="0.5" max="{{ product.stock_kg }}" step="0.5">
+          <button type="button" class="q-inc">+</button>
+        </div>
+        <button class="btn-primary btn-cart"
+                data-product-id="{{ product.id }}"
+                {% if not product.in_stock %}disabled{% endif %}>
+          <i class="fa fa-cart-plus"></i> Add to cart
+        </button>
+        <button class="btn-buy"
+                data-product-id="{{ product.id }}"
+                {% if not product.in_stock %}disabled{% endif %}>
+          Buy now <i class="fa fa-bolt"></i>
+        </button>
+      </div>
+
+      <div class="pd-meta">
+        <div><i class="fa fa-truck-fast"></i> Fast delivery</div>
+        <div><i class="fa fa-leaf"></i> Farm fresh</div>
+        <div><i class="fa fa-rotate"></i> Easy returns</div>
+      </div>
+    </div>
+  </div>
+
+  {% if related %}
+  <h2 class="section-title">You may also like</h2>
+  <div class="product-grid">
+    {% for p in related %}
+      {% include "shop/_product_card.html" %}
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+
+<script src="{{ url_for('static', filename='js/shop.js') }}"></script>
+{% endblock %}

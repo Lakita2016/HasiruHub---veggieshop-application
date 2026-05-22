@@ -1,0 +1,33 @@
+{% extends "admin/_layout.html" %}
+{% block title %}Customers — Admin{% endblock %}
+{% block heading %}Customers{% endblock %}
+
+{% block admin_content %}
+<div class="toolbar">
+  <form class="search-input" method="get">
+    <i class="fa fa-search"></i>
+    <input type="search" name="q" value="{{ q }}" placeholder="Search by name or email...">
+  </form>
+</div>
+
+<div class="panel glass">
+  <table class="data-table">
+    <thead>
+      <tr><th>Name</th><th>Email</th><th>Phone</th><th>Orders</th><th>Joined</th></tr>
+    </thead>
+    <tbody>
+      {% for u in items %}
+      <tr>
+        <td><div class="user-cell"><div class="avatar sm">{{ u.name[0]|upper }}</div>{{ u.name }}</div></td>
+        <td>{{ u.email }}</td>
+        <td>{{ u.phone or '—' }}</td>
+        <td>{{ order_counts.get(u.id, 0) }}</td>
+        <td>{{ u.created_at.strftime('%d %b %Y') }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="muted center">No customers yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

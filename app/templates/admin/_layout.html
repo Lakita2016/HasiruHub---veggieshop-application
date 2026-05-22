@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Admin — VeggieShop{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% block extra_css %}{% endblock %}
+</head>
+<body class="admin-body">
+<aside class="admin-sidebar">
+  <div class="brand-block">
+    <span class="brand-icon">🥬</span>
+    <div>
+      <strong>VeggieShop</strong>
+      <small>Admin panel</small>
+    </div>
+  </div>
+  <nav class="side-nav">
+    <a href="{{ url_for('admin.dashboard') }}" class="{% if request.endpoint == 'admin.dashboard' %}active{% endif %}"><i class="fa fa-gauge"></i> Dashboard</a>
+    <a href="{{ url_for('admin.products') }}" class="{% if 'products' in request.endpoint or 'product_' in request.endpoint %}active{% endif %}"><i class="fa fa-carrot"></i> Products</a>
+    <a href="{{ url_for('admin.categories') }}" class="{% if 'categor' in request.endpoint %}active{% endif %}"><i class="fa fa-tags"></i> Categories</a>
+    <a href="{{ url_for('admin.orders') }}" class="{% if 'orders' in request.endpoint or 'order_' in request.endpoint %}active{% endif %}"><i class="fa fa-box"></i> Orders</a>
+    <a href="{{ url_for('admin.users') }}" class="{% if 'users' in request.endpoint %}active{% endif %}"><i class="fa fa-users"></i> Customers</a>
+    <a href="{{ url_for('shop.home') }}"><i class="fa fa-store"></i> View store</a>
+  </nav>
+  <div class="side-foot">
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme"><i class="fa fa-moon"></i></button>
+    <a href="{{ url_for('admin.logout') }}" class="logout-btn"><i class="fa fa-right-from-bracket"></i> Logout</a>
+  </div>
+</aside>
+
+<main class="admin-main">
+  <header class="admin-top glass">
+    <button class="hamburger" id="sideToggle"><i class="fa fa-bars"></i></button>
+    <h2>{% block heading %}Dashboard{% endblock %}</h2>
+    <div class="top-user">
+      <span>👤 {{ current_user.name }}</span>
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-stack admin-flash">
+        {% for cat, msg in messages %}
+          <div class="flash flash-{{ cat }}"><span>{{ msg }}</span><button class="flash-close">&times;</button></div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <section class="admin-content">
+    {% block admin_content %}{% endblock %}
+  </section>
+</main>
+
+<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,36 @@
+{# Expects: p (Product) #}
+<article class="product-card glass" data-product-id="{{ p.id }}">
+  <a href="{{ url_for('shop.product_detail', slug=p.slug) }}" class="product-img-wrap">
+    {% if p.stock_status == 'out' %}<span class="badge badge-out">Out of stock</span>
+    {% elif p.stock_status == 'low' %}<span class="badge badge-low">Low stock</span>{% endif %}
+    <img src="{{ p.image_url or 'https://placehold.co/400x300?text=No+Image' }}" alt="{{ p.name }}" loading="lazy">
+  </a>
+  <div class="product-body">
+    <div class="product-row">
+      <h4><a href="{{ url_for('shop.product_detail', slug=p.slug) }}">{{ p.name }}</a></h4>
+      <span class="rating"><i class="fa fa-star"></i> {{ '%.1f'|format(p.rating) }}</span>
+    </div>
+    <p class="muted small">{{ p.category.name }}</p>
+    <div class="price-row">
+      <span class="price">₹{{ '%.0f'|format(p.price_per_kg) }}<span class="unit">/kg</span></span>
+      <span class="stock-tag">{{ '%.0f'|format(p.stock_kg) }} kg left</span>
+    </div>
+    <div class="qty-cart">
+      <div class="qty-stepper" data-product-id="{{ p.id }}">
+        <button type="button" class="q-dec" aria-label="Decrease">−</button>
+        <input type="number" class="qty-input" value="1" min="0.5" max="{{ p.stock_kg }}" step="0.5">
+        <button type="button" class="q-inc" aria-label="Increase">+</button>
+      </div>
+      <button class="btn-primary btn-cart" type="button"
+              data-product-id="{{ p.id }}"
+              {% if not p.in_stock %}disabled{% endif %}>
+        <i class="fa fa-cart-plus"></i>
+      </button>
+    </div>
+    <button class="btn-buy" type="button"
+            data-product-id="{{ p.id }}"
+            {% if not p.in_stock %}disabled{% endif %}>
+      Buy now <i class="fa fa-bolt"></i>
+    </button>
+  </div>
+</article>

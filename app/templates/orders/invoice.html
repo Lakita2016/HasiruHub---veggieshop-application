@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order.id }} — VeggieShop{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/cart.css') }}">{% endblock %}
+
+{% block content %}
+<section class="container">
+  <a class="back-link" href="{{ url_for('orders.my_orders') }}"><i class="fa fa-arrow-left"></i> Back to orders</a>
+
+  <div class="invoice glass">
+    <header class="inv-head">
+      <div>
+        <h1>Invoice <span class="muted">#{{ order.id }}</span></h1>
+        <p class="muted">{{ order.created_at.strftime('%d %b %Y, %I:%M %p') }}</p>
+      </div>
+      <div class="right">
+        <span class="status-pill status-{{ order.order_status }}">{{ order.order_status|capitalize }}</span>
+        <p class="muted small mt-1">{{ order.payment_method|upper }} · {{ order.payment_status }}</p>
+      </div>
+    </header>
+
+    {% if order.order_status != 'cancelled' %}
+    <div class="tracker">
+      {% set steps = ['pending','packed','shipped','delivered'] %}
+      {% for s in steps %}
+      <div class="tracker-step {% if loop.index0 <= order.status_index %}done{% endif %}">
+        <span class="dot">{{ loop.index }}</span>
+        <span class="label">{{ s|capitalize }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="inv-grid">
+      <div>
+        <h4>Delivery to</h4>
+        {% if order.address %}
+        <p><strong>{{ order.address.full_name }}</strong><br>
+        {{ order.address.phone }}<br>
+        {{ order.address.one_line() }}</p>
+        {% else %}<p class="muted">No address on file.</p>{% endif %}
+      </div>
+      <div>
+        <h4>Payment</h4>
+        <p>Method: <strong>{{ order.payment_method|upper }}</strong><br>
+        Status: <strong>{{ order.payment_status|capitalize }}</strong></p>
+      </div>
+    </div>
+
+    <table class="inv-table">
+      <thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
+      <tbody>
+        {% for it in order.items %}
+        <tr>
+          <td>{{ it.name_snapshot }}</td>
+          <td>{{ '%.2f'|format(it.quantity_kg) }} kg</td>
+          <td>₹{{ '%.0f'|format(it.price_snapshot) }}/kg</td>
+          <td>₹{{ '%.2f'|format(it.line_total) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="inv-totals">
+      <div class="sum-row"><span>Subtotal</span><span>₹{{ '%.2f'|format(order.subtotal) }}</span></div>
+      <div class="sum-row"><span>Delivery</span><span>{% if order.delivery_charge == 0 %}FREE{% else %}₹{{ '%.2f'|format(order.delivery_charge) }}{% endif %}</span></div>
+      <div class="sum-row total"><span>Grand total</span><span>₹{{ '%.2f'|format(order.grand_total) }}</span></div>
+    </div>
+
+    <footer class="inv-foot">
+      <button class="btn-ghost" onclick="window.print()"><i class="fa fa-print"></i> Print</button>
+      {% if order.order_status not in ('delivered','cancelled') %}
+      <form method="POST" action="{{ url_for('orders.cancel_order', order_id=order.id) }}">
+        <button class="btn-danger" onclick="return confirm('Cancel this order?')">Cancel order</button>
+      </form>
+      {% endif %}
+    </footer>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "admin/_layout.html" %}
+{% block title %}Orders — Admin{% endblock %}
+{% block heading %}Orders{% endblock %}
+
+{% block admin_content %}
+<div class="toolbar">
+  <div class="filter-tabs">
+    <a class="tab {% if not status %}active{% endif %}" href="{{ url_for('admin.orders') }}">All</a>
+    {% for s in ['pending','packed','shipped','delivered','cancelled'] %}
+    <a class="tab {% if status == s %}active{% endif %}" href="{{ url_for('admin.orders') }}?status={{ s }}">{{ s|capitalize }}</a>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="panel glass">
+  <table class="data-table">
+    <thead>
+      <tr><th>#</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for o in items %}
+      <tr onclick="location='{{ url_for('admin.order_detail', oid=o.id) }}'" style="cursor:pointer">
+        <td><strong>#{{ o.id }}</strong></td>
+        <td>{{ o.user.name }}<br><span class="muted small">{{ o.user.email }}</span></td>
+        <td>{{ o.items|length }}</td>
+        <td>₹{{ '%.0f'|format(o.grand_total) }}</td>
+        <td>{{ o.payment_method|upper }} · {{ o.payment_status }}</td>
+        <td><span class="status-pill status-{{ o.order_status }}">{{ o.order_status }}</span></td>
+        <td>{{ o.created_at.strftime('%d %b, %H:%M') }}</td>
+        <td><a class="btn-ghost small" href="{{ url_for('admin.order_detail', oid=o.id) }}"><i class="fa fa-arrow-right"></i></a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="muted center">No orders.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

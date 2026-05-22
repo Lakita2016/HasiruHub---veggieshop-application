@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}My Orders — VeggieShop{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/cart.css') }}">{% endblock %}
+
+{% block content %}
+<section class="container">
+  <h1 class="section-title">My orders</h1>
+
+  {% if orders %}
+  <div class="order-list">
+    {% for o in orders %}
+    <article class="order-card glass">
+      <div class="oc-head">
+        <div>
+          <strong>Order #{{ o.id }}</strong>
+          <span class="muted small">{{ o.created_at.strftime('%d %b %Y, %I:%M %p') }}</span>
+        </div>
+        <span class="status-pill status-{{ o.order_status }}">{{ o.order_status|capitalize }}</span>
+      </div>
+      <div class="oc-thumbs">
+        {% for it in o.items[:5] %}
+          <img src="{{ it.product.image_url if it.product else '' }}" alt="{{ it.name_snapshot }}" title="{{ it.name_snapshot }}">
+        {% endfor %}
+        {% if o.items|length > 5 %}<span class="more">+{{ o.items|length - 5 }}</span>{% endif %}
+      </div>
+      <div class="oc-foot">
+        <div>
+          <span class="muted small">Total</span>
+          <strong>₹{{ '%.2f'|format(o.grand_total) }}</strong>
+        </div>
+        <div>
+          <span class="muted small">Payment</span>
+          <strong>{{ o.payment_method|upper }} · {{ o.payment_status }}</strong>
+        </div>
+        <a class="btn-ghost" href="{{ url_for('orders.order_detail', order_id=o.id) }}">View details <i class="fa fa-arrow-right"></i></a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state glass">
+    <i class="fa fa-box"></i>
+    <h3>No orders yet</h3>
+    <p>Start shopping to see your orders here.</p>
+    <a class="btn-primary" href="{{ url_for('shop.dashboard') }}">Shop now</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

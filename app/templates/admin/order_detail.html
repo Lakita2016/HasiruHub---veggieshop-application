@@ -1,0 +1,57 @@
+{% extends "admin/_layout.html" %}
+{% block title %}Order #{{ order.id }} — Admin{% endblock %}
+{% block heading %}Order #{{ order.id }}{% endblock %}
+
+{% block admin_content %}
+<a class="back-link" href="{{ url_for('admin.orders') }}"><i class="fa fa-arrow-left"></i> All orders</a>
+
+<div class="dash-grid">
+  <div class="panel glass">
+    <h3>Customer</h3>
+    <p><strong>{{ order.user.name }}</strong><br>{{ order.user.email }}<br>{{ order.user.phone or '—' }}</p>
+    <h3 class="mt-3">Delivery address</h3>
+    {% if order.address %}
+    <p>{{ order.address.full_name }}<br>{{ order.address.phone }}<br>{{ order.address.one_line() }}</p>
+    {% endif %}
+    <h3 class="mt-3">Payment</h3>
+    <p>Method: <strong>{{ order.payment_method|upper }}</strong><br>Status: <strong>{{ order.payment_status }}</strong></p>
+  </div>
+
+  <div class="panel glass">
+    <h3>Update status</h3>
+    <form method="POST" action="{{ url_for('admin.order_status', oid=order.id) }}">
+      <div class="status-flow">
+        {% for s in ['pending','packed','shipped','delivered','cancelled'] %}
+        <label class="status-radio status-{{ s }}">
+          <input type="radio" name="status" value="{{ s }}" {% if order.order_status == s %}checked{% endif %}>
+          <span>{{ s|capitalize }}</span>
+        </label>
+        {% endfor %}
+      </div>
+      <button class="btn-primary mt-2" type="submit">Save status</button>
+    </form>
+  </div>
+</div>
+
+<div class="panel glass mt-3">
+  <h3>Items</h3>
+  <table class="data-table">
+    <thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
+    <tbody>
+      {% for it in order.items %}
+      <tr>
+        <td>{% if it.product %}<img src="{{ it.product.image_url }}" class="tt-img">{% endif %} {{ it.name_snapshot }}</td>
+        <td>{{ '%.2f'|format(it.quantity_kg) }} kg</td>
+        <td>₹{{ '%.0f'|format(it.price_snapshot) }}/kg</td>
+        <td>₹{{ '%.2f'|format(it.line_total) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div class="inv-totals">
+    <div class="sum-row"><span>Subtotal</span><span>₹{{ '%.2f'|format(order.subtotal) }}</span></div>
+    <div class="sum-row"><span>Delivery</span><span>₹{{ '%.2f'|format(order.delivery_charge) }}</span></div>
+    <div class="sum-row total"><span>Grand total</span><span>₹{{ '%.2f'|format(order.grand_total) }}</span></div>
+  </div>
+</div>
+{% endblock %}

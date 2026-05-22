@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}404 — Not Found{% endblock %}
+{% block content %}
+<section class="container error-page">
+  <h1>404</h1>
+  <p>The page you're looking for doesn't exist.</p>
+  <a class="btn-primary" href="{{ url_for('shop.home') }}"><i class="fa fa-arrow-left"></i> Back home</a>
+</section>
+{% endblock %}
